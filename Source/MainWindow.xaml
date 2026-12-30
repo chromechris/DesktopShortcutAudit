@@ -1,0 +1,83 @@
+<Window x:Class="DesktopShortcutAudit.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Desktop Shortcut Audit" Width="1220" Height="820" MinWidth="960" MinHeight="620" WindowStartupLocation="CenterScreen" Background="#F5F5F5" Foreground="#202020" FontFamily="Segoe UI" FontSize="12" UseLayoutRounding="True" SnapsToDevicePixels="True" PreviewKeyDown="Window_PreviewKeyDown">
+ <DockPanel>
+  <Menu DockPanel.Dock="Top" Background="#F5F5F5" Padding="7,3">
+   <MenuItem Header="_File"><MenuItem Header="_Open desktop folder" Click="OpenDesktop_Click"/><Separator/><MenuItem Header="E_xit" Click="Exit_Click"/></MenuItem>
+   <MenuItem Header="_View"><MenuItem Header="_Refresh audit" InputGestureText="F5" Click="Scan_Click"/><MenuItem Header="_Find an app" InputGestureText="Ctrl+F" Click="Find_Click"/><Separator/><MenuItem Header="_Details pane" x:Name="DetailsMenu" IsCheckable="True" IsChecked="True" Click="Details_Click"/></MenuItem>
+   <MenuItem Header="_Help"><MenuItem Header="_About Desktop Shortcut Audit" Click="About_Click"/></MenuItem>
+  </Menu>
+  <Border DockPanel.Dock="Top" Background="#FAFAFA" BorderBrush="#D9DCDF" BorderThickness="0,1,0,1" Padding="12,8">
+   <DockPanel LastChildFill="False">
+    <Button x:Name="AddSelectedButton" DockPanel.Dock="Right" Content="Add selected (0)" Background="#0067B8" BorderBrush="#0067B8" Foreground="White" MinWidth="150" IsEnabled="False" Click="AddSelected_Click"/>
+    <Button x:Name="ScanButton" AutomationProperties.Name="Refresh" Style="{StaticResource ToolbarButton}" Click="Scan_Click" ToolTip="Refresh the application inventory (F5)"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" Foreground="#0067B8"/><TextBlock Text="Refresh" VerticalAlignment="Center"/></StackPanel></Button>
+    <Button Style="{StaticResource ToolbarButton}" Click="OpenDesktop_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" Foreground="#806329"/><TextBlock Text="Open desktop folder" VerticalAlignment="Center"/></StackPanel></Button>
+    <Border Width="1" Background="#D6DADF" Margin="8,4,12,4"/>
+    <Button x:Name="SelectMissingButton" AutomationProperties.Name="Select missing" Style="{StaticResource ToolbarButton}" Click="SelectMissing_Click" ToolTip="Toggle selection of all missing shortcuts in the filtered list"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE762;" Style="{StaticResource Glyph}"/><TextBlock Text="Select missing" VerticalAlignment="Center"/></StackPanel></Button>
+    <Button x:Name="ClearSelectionButton" Style="{StaticResource ToolbarButton}" Content="Clear selection" Click="ClearSelection_Click"/>
+   </DockPanel>
+  </Border>
+  <Border DockPanel.Dock="Bottom" Background="#F2F2F2" BorderBrush="#D5D9DE" BorderThickness="0,1,0,0" Padding="12,7">
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Right" Text="Personal and Public desktops" Foreground="{StaticResource Muted}" Margin="15,0,0,0"/>
+    <Button x:Name="WarningsButton" DockPanel.Dock="Right" Content="View scan notes" Click="Warnings_Click" Visibility="Collapsed" MinHeight="0" Padding="8,0" Margin="8,0" Foreground="#8B5B13" Background="Transparent" BorderBrush="Transparent"/>
+    <ProgressBar x:Name="BusyProgress" Width="75" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,12,0"/>
+    <TextBlock x:Name="StatusText" Text="Preparing audit…" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+   </DockPanel>
+  </Border>
+  <Grid Margin="16,16,16,12">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <DockPanel Margin="0,0,0,14">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" Foreground="{StaticResource Muted}"/><TextBlock Text="User-facing applications" Foreground="{StaticResource Muted}" VerticalAlignment="Center" ToolTip="Known Windows components, runtimes, and helper tools are filtered out."/></StackPanel>
+    <StackPanel><TextBlock Text="Application inventory" FontSize="22" FontWeight="SemiBold"/><TextBlock Text="Review desktop shortcuts for installed applications." Foreground="{StaticResource Muted}" Margin="0,5,0,0"/></StackPanel>
+   </DockPanel>
+   <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#D9DCDF" BorderThickness="1" Padding="14,11" Margin="0,0,0,14">
+    <DockPanel>
+     <TextBlock x:Name="VisibleCount" DockPanel.Dock="Right" Text="Waiting for audit" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+     <StackPanel Orientation="Horizontal">
+      <TextBlock x:Name="TotalCount" Text="—" FontWeight="SemiBold"/><TextBlock Text=" applications" Foreground="{StaticResource Muted}"/>
+      <Border Width="1" Background="#D9DCDF" Margin="20,0"/>
+      <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" Foreground="#23734D" FontSize="12"/><TextBlock x:Name="PresentCount" Text="—" FontWeight="SemiBold"/><TextBlock Text=" on desktop" Foreground="{StaticResource Muted}"/>
+      <Border Width="1" Background="#D9DCDF" Margin="20,0"/>
+      <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" Foreground="#8B5B13" FontSize="12"/><TextBlock x:Name="MissingCount" Text="—" FontWeight="SemiBold"/><TextBlock Text=" ready to add" Foreground="{StaticResource Muted}"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Row="2" Margin="0,0,0,10">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="210"/></Grid.ColumnDefinitions>
+    <Label Content="_Search:" Target="{Binding ElementName=SearchBox}" Padding="0,0,10,0" VerticalAlignment="Center"/>
+    <Grid Grid.Column="1"><TextBox x:Name="SearchBox" TextChanged="Filter_Changed" Padding="10,6,32,6" BorderBrush="#B9BEC5" BorderThickness="1" Background="White" VerticalContentAlignment="Center" AutomationProperties.Name="Search apps" ToolTip="Search app name or publisher (Ctrl+F)"/>
+     <TextBlock Text="App name or publisher" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="#72777F" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+     <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#606770" Margin="0,0,11,0" HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
+    </Grid>
+    <Label Grid.Column="2" Content="S_tatus:" Target="{Binding ElementName=StatusFilter}" Padding="18,0,10,0" VerticalAlignment="Center"/>
+    <ComboBox x:Name="StatusFilter" Grid.Column="3" SelectedIndex="0" SelectionChanged="Filter_Changed" Padding="8,5" VerticalContentAlignment="Center" AutomationProperties.Name="Shortcut status filter"><ComboBoxItem Content="All apps"/><ComboBoxItem Content="Missing shortcut"/><ComboBoxItem Content="On desktop"/><ComboBoxItem Content="No launcher found"/></ComboBox>
+   </Grid>
+   <Border Grid.Row="3" BorderBrush="#C9CDD3" BorderThickness="1" Background="White">
+    <Grid>
+     <DataGrid x:Name="AppsGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="AppsGrid_SelectionChanged" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F0F1F3" BorderThickness="0" Background="White" RowHeight="36" ColumnHeaderHeight="33" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" EnableRowVirtualization="True" AlternatingRowBackground="#FAFBFC">
+      <DataGrid.Resources>
+       <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#F4F5F7"/><Setter Property="Foreground" Value="#454B53"/><Setter Property="Padding" Value="10,0"/><Setter Property="BorderBrush" Value="#DBDEE3"/><Setter Property="BorderThickness" Value="0,0,1,1"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+       <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Background" Value="Transparent"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#202020"/></Trigger></Style.Triggers></Style>
+       <Style TargetType="DataGridRow"><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F0F5FA"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#E0EDFA"/><Setter Property="Foreground" Value="#202020"/></Trigger></Style.Triggers></Style>
+      </DataGrid.Resources>
+      <DataGrid.Columns>
+       <DataGridTemplateColumn Width="36" CanUserResize="False"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanAdd}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+       <DataGridTemplateColumn Header="Application" Width="2.4*" MinWidth="200" SortMemberPath="Name"><DataGridTemplateColumn.CellTemplate><DataTemplate><DockPanel Margin="10,0" VerticalAlignment="Center"><TextBlock Text="&#xE737;" Style="{StaticResource Glyph}" Foreground="#657C91"/><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/></DockPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+       <DataGridTextColumn Header="Publisher" Width="1.2*" MinWidth="110" Binding="{Binding Publisher}" ElementStyle="{StaticResource CellText}"/>
+       <DataGridTextColumn Header="Source" Width="1.15*" MinWidth="125" Binding="{Binding Origin}" ElementStyle="{StaticResource CellText}"/>
+       <DataGridTemplateColumn Header="Desktop status" Width="160" SortMemberPath="Status"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal" Margin="10,0" VerticalAlignment="Center"><TextBlock FontFamily="Segoe MDL2 Assets" Foreground="{Binding StatusColor}" Margin="0,0,7,0" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="&#xE946;"/><Style.Triggers><DataTrigger Binding="{Binding CanAdd}" Value="True"><Setter Property="Text" Value="&#xE710;"/></DataTrigger><DataTrigger Binding="{Binding HasShortcut}" Value="True"><Setter Property="Text" Value="&#xE73E;"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}"/></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+       <DataGridTemplateColumn Header="Action" Width="123"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="Add to desktop" Click="AddOne_Click" Tag="{Binding}" IsEnabled="{Binding CanAdd}" FontSize="11" MinHeight="25" Padding="8,3" Margin="7,0" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+      </DataGrid.Columns>
+     </DataGrid>
+     <Border x:Name="EmptyPanel" Background="White" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="25"><StackPanel><TextBlock x:Name="EmptyText" Text="No applications match your filters." FontSize="15" HorizontalAlignment="Center"/><TextBlock Text="Try another search or select All apps." Foreground="{StaticResource Muted}" Margin="0,8,0,0" HorizontalAlignment="Center"/></StackPanel></Border>
+    </Grid>
+   </Border>
+   <Border x:Name="DetailsPane" Grid.Row="4" Background="White" BorderBrush="#CDD1D6" BorderThickness="1" Margin="0,12,0,0" Padding="14,10">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <TextBlock x:Name="DetailsHeading" Text="Application details" FontWeight="SemiBold" Margin="0,0,0,7"/>
+     <ScrollViewer Grid.Row="1" MaxHeight="100" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="DetailsText" Text="Select an application to view its launch source and desktop shortcuts." Foreground="{StaticResource Muted}" TextWrapping="Wrap" LineHeight="19"/></ScrollViewer>
+     <DockPanel Grid.Row="2" Margin="0,10,0,0"><TextBlock Text="Shortcut destination:" Foreground="{StaticResource Muted}" Margin="0,0,10,0"/><TextBlock x:Name="SidebarDesktop" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></DockPanel>
+    </Grid>
+   </Border>
+  </Grid>
+ </DockPanel>
+</Window>

@@ -1,0 +1,24 @@
+# Only source and project documentation belong in the public repository.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Source/
+!/LICENSE*
+!/docs/
+!/tests/
+!/scripts/
+!/global.json
+!/Directory.Build.*
+!/.github/
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/*.user
+**/*.suo
+**/*.pdb
+**/*.log
+**/*audit*.json
+**/TEST-RESULTS.txt
+**/TestResults/
